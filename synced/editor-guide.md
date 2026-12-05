@@ -198,8 +198,11 @@ The sidebar row for each type shows a live count of how many entities it holds.
 A project can declare its own types in `data/types.json` — weapons, loot
 tables, recipes, anything a designer would otherwise keep in a spreadsheet beside
 the repo. Each field has a type (`string`, `number`, `boolean`, `enum`,
-`reference`, `array`), and both validators check every row against it, including
-that a `reference` names an entity that exists. The demo declares two: open
+`reference`, `loreRef`, `array`, or `object`), and both validators check every
+row against it, including that a `reference` names an entity that exists, a
+`loreRef` points to an existing file under `lore/`, nested `object` sub-fields
+satisfy their own schemas, and `number` values respect optional `min`/`max`
+bounds. The demo declares two: open
 `examples/mistfall-inn` and look under **Custom** in the sidebar. **Drink** keeps its
 rows in one file, `data/drinks.json`. **Supplier** keeps one file per row in
 `data/suppliers/`, and its `stocks` field is a list of references to drinks.
@@ -231,8 +234,11 @@ you edit them. The new type opens as an empty grid with its **Fields** panel ope
 **Fields.** The **Fields** button on any grid opens the type's declaration:
 
 - add a field, pick its type, and mark it required;
-- enums take comma-separated options; a reference, or a list of references, needs a
-  target type (a built-in type or another custom type);
+- `number` fields can set optional `min` and `max` bounds (`SCHEMA` enforces them);
+- enums take comma-separated options; a `reference`, or a list of references,
+  needs a target type (a built-in type or another custom type);
+- `loreRef` points to a Markdown document under `lore/`; `object` holds nested
+  `fields` verified recursively;
 - a default applies to new rows.
 
 **Renaming a field renames it in every row**, so its values go with it. **Removing
@@ -293,7 +299,14 @@ A custom type opens as a **grid**: one row per entity, one column per field,
 - **Agents** read and write custom rows and declarations through the MCP server's
   `list_custom_types`, `get_custom_rows`, `save_custom_rows` and
   `declare_custom_type` tools. They go through the same locks and hash checks as
-  the grid, so an agent can't overwrite a row you just saved.
+  the grid, so an agent can't overwrite a row you just saved. Beyond custom
+  tables, the 18-tool MCP server adds `search_project` (text + inbound
+  backlinks), `read_lore` (outlines and heading/offset paging over
+  `lore/*.md`), `get_context_bundle` (1–2 hop graph context with omitted-ID
+  manifests and constraint readiness), `validate_character_state`,
+  `check_reveal_gates`, and `stage_note_to_draft_prep` (writes normalized drafts
+  only under `staging/`), with explicit `offset`/`limit` pagination across read
+  and search endpoints.
 - **⇩ .csv / .json** on the grid toolbar downloads the saved rows (see
   [Export](#export--word-screenplay--excel-line-sheet)).
 
@@ -1458,8 +1471,8 @@ Common codes:
 
 | Code | Meaning |
 |------|---------|
-| `SCHEMA` | Field fails JSON Schema validation |
-| `REF` | References an id that doesn't exist |
+| `SCHEMA` | Field fails JSON Schema validation (or a custom field fails its declared type, nested `object` schema, or numeric `min`/`max` bounds) |
+| `REF` | References an id that doesn't exist (including custom `reference` fields and quest stage `reveal_gate` flags) |
 | `DUP` | Duplicate id detected (entity ids, dialogue nodes/choices, or a location's spawns/exits/interactables) |
 | `COND` | A node's `showIf` breaks a conditional-narration rule — a gated narration node (no choices, not an end) must have `next`, a gate needs a line to hide, a `next` chain must not end at a gated node, and gated nodes must not form a ring. Also warns when a skippable gated node carries `onEnter`, since those effects do not fire when it is skipped |
 | `FLOW` | A dialogue's flow is broken or suspicious. Errors: a dead-end choice (no `goto`, no check, not `isEnd`), a node with no choices, no `next` and not `isEnd` (the player is stuck), a node with **no text and no choices**, `next` together with `choices` or `isEnd`, a `next` cycle, and a node named `end` (reserved). Warnings: every choice on a node has `showIf` and none is a fallback (the player may be stuck), **more than one fallback** choice on a node, a **fallback with no gated sibling** (it is always offered, so the flag does nothing), **`whenLocked`/`lockedText` on a choice with no `showIf`** (it can never be locked), and a node whose **every non-fallback choice is a passive check** (the runtime counts them as visible even when unrevealed, so a game that hides unrevealed passive choices can show nothing clickable there and the node's fallback, if any, is suppressed; the warning fires whatever the difficulty, because no skill has a floor and every modifier is gated, so no reveal is guaranteed) |
@@ -1473,11 +1486,11 @@ Common codes:
 | `LOGIC` | A faction lists itself in `opposes` |
 | `COVERAGE` | Character has no dialogue |
 | `REACH` | Dialogue node unreachable from `entry` |
-| `LORE` | `loreRef` points to a file that doesn't exist |
+| `LORE` | `loreRef` points to a file that doesn't exist (on a built-in entity, a custom entity field, or a `rules.systems` entry) |
 | `PORT` | Portrait issue — a character or node names a portrait that is not in `portraits.json`, a portrait names an unknown character, or a registered portrait is never used (warning) |
 | `TEXT` | A `{placeholder}` in node text, choice text, a choice's `lockedText`, or a quest's journal name, stage description or objective text is not a registered `text` variable (error); or a `text` variable is declared but never referenced (warning) |
 | `OBJ` | Journal objective issue — a duplicate objective id within a stage (error); a stage with `completeWhen` but no objectives, or one whose every objective is gated by `showIf`, so the journal can show an empty stage (warnings) |
-| `RULES` | Malformed dice notation in `rules.check.dice` or in one check's `dice` |
+| `RULES` | Malformed dice notation in `rules.check.dice` or in one check's `dice`, or an invalid custom type / state-track / strain level reference in `rules.systems` |
 | `ROUTE` | A route in `tests/routes/` names an unknown snapshot, dialogue, choice, quest or ending, or its `startState` names an unregistered flag, counter or item |
 | `SNAP` | A snapshot in `tests/snapshots/` names an unknown quest, stage, outcome, cutscene or dialogue in its state |
 | `LOC` | Location graph issue — bad exit spawn, a spawn nothing arrives at, more than one default spawn, gate/gateType mismatch, unreachable location, npc interactable missing its character |
