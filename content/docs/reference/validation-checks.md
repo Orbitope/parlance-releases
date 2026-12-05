@@ -18,8 +18,8 @@ with [`ci-check`](/docs/reference/cli/) (`--strict` to fail warnings too).
 
 | Code | Severity | Fires when | Fix by |
 |---|---|---|---|
-| `SCHEMA` | error | A field fails JSON Schema validation — wrong type, missing required key, unknown enum. Also covers custom game data: a declaration in `data/types.json` that can't work (a type named after a built-in, a `plural` that isn't a plain name or is already taken, an unknown field type, an enum with no options, a reference with no or an unknown target), and a custom row missing a required field or holding a value of the wrong type | Correcting the field; the [schemas](/docs/concepts/schema-first/) are the format's ground truth. The editor's type editor refuses the broken declarations, so these usually come from hand-edited files |
-| `REF` | error | Any reference names an id that doesn't exist — a choice's `goto`, an offer's dialogue, a `factionId`, a condition's flag, a custom row's `reference` field (including one item of a list) | Re-pointing or creating the target. The [reference index](/docs/editor-guide/#11-reports--coverage--reference-index) finds every usage of an id |
+| `SCHEMA` | error | A field fails JSON Schema validation — wrong type, missing required key, unknown enum. Also covers custom game data: a declaration in `data/types.json` that can't work (a type named after a built-in, a `plural` that isn't a plain name or is already taken, an unknown field type, an enum with no options, a reference with no or an unknown target), and a custom row missing a required field, violating nested `object` `fields`, out of numeric `min`/`max` bounds, or holding a value of the wrong type | Correcting the field; the [schemas](/docs/concepts/schema-first/) are the format's ground truth. The editor's type editor refuses the broken declarations, so these usually come from hand-edited files |
+| `REF` | error | Any reference names an id that doesn't exist — a choice's `goto`, an offer's dialogue, a `factionId`, a condition's flag, quest stage `reveal_gate` flags (`entry_flags`, `exit_flags`, `must_show`, `must_withhold`), or a custom row's `reference` field (including one item of a list) | Re-pointing or creating the target. The [reference index](/docs/editor-guide/#11-reports--coverage--reference-index) finds every usage of an id |
 | `MIGRATE` | error | A project still carries the retired `character.dialogues` ladder (pre-0.14). Blocks loading until converted | The Validation panel's **Convert ladders to offers** button, `parlance migrate <project>`, or `migrate_ladders.py` — see [dialogue offers](/docs/concepts/dialogue-laddering/) |
 | `DUP` | error | Duplicate ids — entities, dialogue nodes/choices, or a location's spawns/exits/interactables. The reference validator also reports a row id repeated within one custom type | Renaming one of the twins |
 
@@ -41,7 +41,7 @@ with [`ci-check`](/docs/reference/cli/) (`--strict` to fail warnings too).
 | `REP` | error | A reputation reference names an unknown faction | Fixing the faction id |
 | `REL` | warning | A character's relationship is checked but never adjusted, or adjusted but never checked | Wiring the missing half, same as `FLAG` |
 | `TEXT` | error/warning | A `{placeholder}` — in node or choice text, a choice's `lockedText`, or quest journal text — names something that isn't a registered `kind: "text"` variable, or names one of the wrong kind. Warns for a text variable nothing ever interpolates | Registering the variable, or fixing the name |
-| `RULES` | error | `data/rules.json` is malformed — an unparseable dice expression, say | Correcting the field; see [configuration](/docs/reference/config/) |
+| `RULES` | error | `data/rules.json` is malformed or inconsistent — an unparseable dice expression, or a `rules.systems` block naming an unknown custom `profileType` / `capabilityType` collection or an unknown `stateTrack` / `activation.strainedStateLevels` level | Correcting the field; see [configuration](/docs/reference/config/) |
 
 ## Structure
 
@@ -63,7 +63,7 @@ with [`ci-check`](/docs/reference/cli/) (`--strict` to fail warnings too).
 
 | Code | Severity | Fires when | Fix by |
 |---|---|---|---|
-| `LORE` | error | A `loreRef` points at a file that doesn't exist | Fixing the path — the form's file dropdown exists so this can't be typed wrong |
+| `LORE` | error | A `loreRef` — on a built-in entity, a custom row's `loreRef` field, or a `rules.systems` declaration — points at a file that doesn't exist | Fixing the path — the form's file dropdown exists so this can't be typed wrong |
 | `PROG` | warning/error | Progression config problems — thresholds not strictly increasing, `pointsPerLevel`/`maxSkill` < 1 (errors), a starting skill already at the ceiling, or authored XP generous enough to max *every* skill (the soft-cap sanity warning) | Adjusting `progression.json` |
 | `XP` | warning | A `grant_xp` with a non-positive amount, or authored outside a quest outcome (advisory — the convention is XP from quests only) | Moving the grant, or granting something |
 | `CHECK` | warning | Priced-check discipline — a `priced` active check whose failure branch doesn't proceed, or a priced-gate failure that sets a flag some offer reads (the punishment-spiral advisory). `oneshot` checks are exempt | Giving failure somewhere to go — failure is content |

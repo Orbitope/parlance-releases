@@ -20,8 +20,9 @@ small stuff, and the [editor guide](/docs/editor-guide/) documents each one in d
 - **Twelve built-in entity types**: skills, variables, factions, characters, dialogues,
   quests, locations, endings, codex entries, items, portraits, and cutscene manifests.
 - **[Your own data types](/docs/editor-guide/#custom-types--the-grid)** — declare entity
-  types the built-ins don't cover (drinks, suppliers, loot tables) with string, number,
-  boolean, enum, reference and list fields. Rows are validated like everything else and
+  types the built-ins don't cover (drinks, suppliers, loot tables) with string, number
+  (with optional `min`/`max` bounds), boolean, enum, reference, `loreRef`, list and nested
+  `object` fields. Rows are validated like everything else and
   edited in a spreadsheet-style grid: inline edit, sort, `column:value` filters, copy and
   paste to and from Excel or Sheets, a picker for reference fields, problems marked on
   each cell, and undo.
@@ -165,9 +166,13 @@ small stuff, and the [editor guide](/docs/editor-guide/) documents each one in d
   `parlance ci-check` gates CI, `parlance route` runs scripted playthrough fixtures
   with assertions, `parlance explore` and `parlance witness` test story logic,
   `parlance rename` renames an id, and `parlance export` writes scripts and tables.
-- **[MCP server](/docs/reference/mcp/)** — LLM agents read and write project data,
-  custom rows included, through the same validated path as the editor, with dry-run
-  support and automatic re-validation after every write.
+- **[MCP server](/docs/reference/mcp/)** — eighteen tools for LLM agents to
+  search project content and backlinks, page `lore/` documents, pull focused
+  context bundles with constraint readiness, validate `rules.systems` character
+  states and quest stage `reveal_gate` rules, stage draft notes under
+  `staging/`, and read or write project data (custom rows included) through the
+  same validated path as the editor, with `dry_run` support and automatic
+  re-validation after every write.
 - **[AI drafting](/docs/editor-guide/#node-inspector-right-panel)** — optional, against Anthropic
   or OpenAI-compatible providers with your own key: proposes candidate *player choices*
   at a node (never NPC lines), each checked against your project before you see it.

@@ -181,8 +181,10 @@ your agent to run it.
 
 ## MCP server — for LLM agents
 
-The [MCP server](/docs/reference/mcp/) exposes a project to AI agents: twelve
-tools, including id rename and custom game data, with `dry_run` support. Every
+The [MCP server](/docs/reference/mcp/) exposes a project to AI agents: eighteen
+tools covering search, paginated `lore/` reading, focused context bundles,
+constraint and reveal-gate checks, `staging/` draft prep, id rename, and custom
+game data, with `dry_run` support on writes. Every
 write is validated before it lands, a write that would give an entity a schema
 error is refused, and every result carries the project's validation issues.
 Agent output lands as canonical JSON in git — one reviewable diff. The server
